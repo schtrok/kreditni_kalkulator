@@ -3,122 +3,134 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-  <title>Stambeni kredit kalkulator – ratu vs. rok</title>
+  <title>Kalkulator stambenog kredita i prijevremene otplate</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
   <link rel="stylesheet" href="style.css" />
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="app">
+  <main class="app">
 
-    <header>
-      <div class="title">
-        <span>🏠 Stambeni kredit kalkulator</span>
-        <span class="badge">eksperimentalno</span>
-      </div>
-      <div class="tagline">
-        Usporedi dvije strategije nakon godišnje prijevremene uplate: <b>smanji ratu</b> vs. <b>skrati rok</b>.
-        Uračunato je i "mjesečno odvajanje".
+    <header class="page-header">
+      <img class="brand-mark" src="favicon.ico" alt="" width="48" height="48" />
+      <div>
+        <h1 class="title">Kalkulator stambenog kredita</h1>
+        <p class="tagline">Usporedi dvije strategije prijevremene otplate uz isti mjesečni budžet.</p>
       </div>
     </header>
 
-    <!-- INPUT CARD -->
-    <section class="card">
-      <div class="section-head">
-        <h2><span class="dot"></span> Ulazni parametri</h2>
-        <div class="sub">Unesi svoj scenarij i stisni "Izračunaj plan".</div>
-      </div>
-
-      <form id="calcForm">
-        <div class="field">
-          <label for="principal">
-            Iznos kredita
-            <span class="tip">€</span>
-          </label>
-          <input id="principal" type="number" inputmode="numeric" min="0" step="1" required value="180000" />
+    <div class="dashboard">
+      <!-- INPUT CARD -->
+      <section class="card input-card">
+        <div class="section-head input-header">
+          <h2>Podaci o kreditu</h2>
+          <button type="button" class="info-button" id="simulationInfo" aria-label="Kako funkcionira simulacija?" aria-haspopup="dialog" aria-controls="simulationDialog">
+            <span class="info-icon" aria-hidden="true">i</span>
+            <span class="info-label">Kako radi?</span>
+          </button>
         </div>
 
-        <div class="field">
-          <label for="rate">
-            Godišnja kamatna stopa
-            <span class="tip">% fiksno</span>
-          </label>
-          <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" required value="2.85" />
+        <form id="calcForm">
+          <div class="field field-wide">
+            <label for="principal">Iznos kredita</label>
+            <div class="input-with-unit">
+              <input id="principal" type="number" inputmode="numeric" min="1" step="1" required value="180000" aria-label="Iznos kredita u eurima" />
+              <span class="input-unit" aria-hidden="true">€</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="rate" title="Godišnja nominalna kamatna stopa">Godišnji NKS</label>
+            <div class="input-with-unit">
+              <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" required value="2.85" aria-label="Godišnja nominalna kamatna stopa u postocima" />
+              <span class="input-unit" aria-hidden="true">%</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="years">Rok otplate</label>
+            <div class="input-with-unit">
+              <input id="years" type="number" inputmode="decimal" min="1" max="833" step="0.5" required value="30" aria-label="Rok otplate u godinama" />
+              <span class="input-unit" aria-hidden="true">god.</span>
+            </div>
+          </div>
+
+          <div class="field field-wide">
+            <label for="type">Način otplate</label>
+            <select id="type">
+              <option value="anuitet" selected>Anuiteti (jednake rate)</option>
+              <option value="glavnica">Fiksni dio glavnice</option>
+            </select>
+          </div>
+
+          <div class="field field-wide">
+            <label for="allocation">Mjesečni budžet za otplatu</label>
+            <div class="input-with-unit">
+              <input id="allocation" type="number" inputmode="numeric" min="0" step="1" required value="1500" aria-label="Mjesečni budžet za otplatu u eurima" aria-describedby="allocationHint" />
+              <span class="input-unit" aria-hidden="true">€</span>
+            </div>
+            <small id="allocationHint" class="field-hint">Ukupan iznos za redovnu ratu i štednju.</small>
+          </div>
+
+          <div class="field-wide">
+            <button class="calc-button" type="submit">Izračunaj otplatu <span aria-hidden="true">→</span></button>
+            <p id="calcStatus" class="field-hint" role="status" hidden>Podaci su promijenjeni. Ponovno izračunaj otplatu.</p>
+          </div>
+        </form>
+
+        <p id="calcError" class="warning" role="alert" hidden></p>
+      </section>
+
+      <!-- SUMMARY CARD -->
+      <section class="card results-card" id="results">
+        <div class="section-head">
+          <div>
+            <h2>Usporedba strategija</h2>
+            <p class="sub">Odaberi strategiju za detalje otplate.</p>
+          </div>
         </div>
 
-        <div class="field">
-          <label for="years">
-            Rok otplate (plan)
-            <span class="tip">godina</span>
-          </label>
-          <input id="years" type="number" inputmode="decimal" min="1" step="0.5" required value="30" />
+        <div class="strategy-tabs" id="tabs" role="group" aria-label="Strategija otplate">
+          <button class="strategy-button tab-button active" type="button" data-tab="ratu" aria-pressed="true">
+            <span class="strategy-title">Smanji ratu <span class="selection-mark" aria-hidden="true"></span></span>
+            <span class="strategy-label">Ukupna kamata</span>
+            <strong class="strategy-amount">—</strong>
+            <span class="duration-line"><span>Trajanje</span><strong class="strategy-duration">—</strong></span>
+            <meter class="strategy-meter" min="0" max="1" value="0" aria-hidden="true"></meter>
+            <span class="strategy-months">—</span>
+          </button>
+          <button class="strategy-button tab-button" type="button" data-tab="rok" aria-pressed="false">
+            <span class="strategy-title">Skrati rok <span class="selection-mark" aria-hidden="true"></span></span>
+            <span class="strategy-label">Ukupna kamata</span>
+            <strong class="strategy-amount">—</strong>
+            <span class="duration-line"><span>Trajanje</span><strong class="strategy-duration">—</strong></span>
+            <meter class="strategy-meter" min="0" max="1" value="0" aria-hidden="true"></meter>
+            <span class="strategy-months">—</span>
+          </button>
         </div>
 
-        <div class="field">
-          <label for="type">
-            Vrsta otplate
-            <span class="tip">anuitet ili fiksna glavnica</span>
-          </label>
-          <select id="type">
-            <option value="anuitet" selected>Anuitet (fiksna mjesečna uplata)</option>
-            <option value="glavnica">Fiksna glavnica + kamata (rata pada kroz vrijeme)</option>
-          </select>
+        <div id="comparisonNote" class="comparison-note" hidden></div>
+
+        <div id="summaryBox" class="summary-wrapper">
+          <div class="empty-state">
+            Unesi podatke o kreditu i izračunaj otplatu.
+          </div>
         </div>
-
-        <div class="field">
-          <label for="allocation">
-            Mjesečno odvajanje
-            <span class="tip">€ koje si spreman izdvojiti mjesečno (rata + štednja)</span>
-          </label>
-          <input id="allocation" type="number" inputmode="numeric" min="0" step="1" required value="1500" />
-        </div>
-
-        <div class="calc-col-span">
-          <button class="calc-button" type="submit">Izračunaj plan</button>
-        </div>
-      </form>
-
-      <div class="disclaimer">
-        Pretpostavke:
-        (1) Svaki mjesec plaćaš redovnu ratu kredita.
-        (2) Ako je "mjesečno odvajanje" veće od rate, razlika se gomila kao štednja.
-        (3) Svakih 12 mjeseci cijela štednja se uplati u glavnicu (prijevremena otplata).
-        Nakon toga postoje 2 opcije:
-        - "Smanji ratu": banka snizi buduće rate, rok ostaje ~isti.
-        - "Skrati rok": rata ostaje ista, ali se rok skraćuje.
-        Ovo je pojednostavljen model, banke mogu raditi drugačije.
-      </div>
-    </section>
-
-    <!-- SUMMARY CARD -->
-    <section class="card">
-      <div class="section-head">
-        <h2><span class="dot"></span> Sažetak scenarija</h2>
-        <div class="sub">Odaberi model ispod pa gledaj trajanje, kamate i iznose prijevremene uplate.</div>
-      </div>
-
-      <div class="tabs" id="tabs">
-        <button class="tab-button active" type="button" data-tab="ratu" aria-pressed="true">📉 Smanji ratu</button>
-        <button class="tab-button" type="button" data-tab="rok" aria-pressed="false">⏳ Skrati rok</button>
-      </div>
-
-      <div id="summaryBox" class="summary-wrapper">
-        <div class="empty-state">
-          Još nema podataka. Ispuni formu iznad i klikni "Izračunaj plan".
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- TABLE CARD -->
-    <section class="card">
+    <section class="card schedule-card">
       <div class="section-head">
-        <h2 id="scheduleTitle"><span class="dot"></span> Detaljni otplatni plan</h2>
-        <div class="sub">
-          <span class="activeModelLabel">Model: smanji ratu</span><br/>
-          <span id="scheduleDescription">Svaki red = 1 mjesec. Plava pozadina označava prijevremenu uplatu glavnice.</span>
+        <div>
+          <h2 id="scheduleTitle">Otplatni plan</h2>
+          <p id="scheduleDescription" class="sub">Svaki red prikazuje jedan mjesec otplate. Plava pozadina označava prijevremenu uplatu glavnice.</p>
         </div>
+        <span class="activeModelLabel">Smanji ratu</span>
       </div>
 
       <div id="scheduleEmpty" class="empty-state">
-        Nema podataka još. Nakon izračuna ovdje će se pojaviti plan po mjesecima.
+        Otplatni plan prikazat će se nakon izračuna.
       </div>
 
       <div id="scheduleContent" hidden>
@@ -145,10 +157,10 @@
                 <tr>
                   <th scope="col" class="col-left">Mjesec</th>
                   <th scope="col">Redovna rata</th>
-                  <th scope="col">Kamata dio</th>
-                  <th scope="col">Otplata glavnice</th>
-                  <th scope="col">Godišnja uplata na glavnicu</th>
-                  <th scope="col">Ušteđevina (kraj mj.)</th>
+                  <th scope="col">Kamata</th>
+                  <th scope="col">Redovna otplata glavnice</th>
+                  <th scope="col">Prijevremena uplata</th>
+                  <th scope="col">Štednja na kraju mj.</th>
                   <th scope="col">Preostala glavnica</th>
                 </tr>
               </thead>
@@ -163,596 +175,26 @@
       </div>
     </section>
 
-  </div>
+    <dialog class="info-dialog" id="simulationDialog" aria-labelledby="simulationTitle">
+      <div class="dialog-header">
+        <h2 id="simulationTitle">Kako funkcionira simulacija?</h2>
+        <form method="dialog">
+          <button class="dialog-close" type="submit" aria-label="Zatvori objašnjenje" autofocus>×</button>
+        </form>
+      </div>
+      <div class="dialog-content">
+        <ol>
+          <li>Svaki mjesec plaćaš redovnu ratu. Kamata se računa na preostalu glavnicu po mjesečnoj stopi (godišnja nominalna kamatna stopa, NKS, podijeljena s 12).</li>
+          <li>Iznos koji preostane od mjesečnog budžeta odvajaš u štednju bez kamate.</li>
+          <li>Svakih 12 mjeseci, nakon redovne rate, uplaćuješ štednju izravno u glavnicu do visine preostalog duga.</li>
+          <li>Strategija <b>Smanji ratu</b> prilagođava buduće rate preostalom ugovorenom roku. Strategija <b>Skrati rok</b> zadržava iznos anuiteta ili fiksni mjesečni dio glavnice.</li>
+        </ol>
+        <p>Preostala štednja je iznos koji ostaje na raspolaganju nakon potpune otplate kredita.</p>
+        <p>Procjena obuhvaća glavnicu i kamatu prema fiksnom NKS-u te prijevremene uplate bez naknada. Za ukupni trošak kredita, uključujući naknade, provjeri EKS i otplatni plan banke.</p>
+      </div>
+    </dialog>
+
+  </main>
 
-  <script>
-    // ---------------------------------
-    // Globalni state
-    // ---------------------------------
-    let activeTab = "ratu"; // "ratu" (smanji ratu) ili "rok" (skrati rok)
-    let activeScheduleView = "table";
-    let lastResultRatu = null;
-    let lastResultRok = null;
-    let allocationCurrent = 0;
-
-    // -----------------------
-    // Helper format funkcije
-    // -----------------------
-    function formatCurrency(n){
-      if (isNaN(n)) return "-";
-      return n.toLocaleString("hr-HR", {
-        style:"currency",
-        currency:"EUR",
-        minimumFractionDigits:2,
-        maximumFractionDigits:2
-      });
-    }
-
-    function humanDuration(months){
-      const y = Math.floor(months/12);
-      const m = months % 12;
-      return `${y} god. ${m} mj. (${months} mj.)`;
-    }
-
-    // ---------------------------------------
-    // Matematika anuiteta
-    // ---------------------------------------
-    function annuityPayment(balance, r, n){
-      if(n <= 0) return balance;
-      if(r === 0){
-        return balance / n;
-      } else {
-        const powv = Math.pow(1+r, n);
-        return balance * (r * powv)/(powv - 1);
-      }
-    }
-
-    // ---------------------------------------
-    // Model 1: SMANJI RATU
-    // - nakon godišnje prijevremene uplate banka reamortizira kredit
-    //   tako da rok (krajnji datum) ostane isti, a rata padne
-    // ---------------------------------------
-    function generateScheduleReducePayment(P, annualRate, years, loanType, allocation){
-      const r = (annualRate/100)/12; // mjesečna kamata
-      const N_total = Math.round(years*12);
-
-      let remaining = P;
-      let savings = 0;
-      let rows = [];
-      let totalInterest = 0;
-      let totalLump = 0;
-
-      let monthIndex = 1;
-      let guard = 0;
-
-      // stanje rate / glavnice po segmentima
-      let remainingTerm = N_total;
-      let currentPayment = 0;        // za anuitet
-      let basePrincipalPerMonth = 0; // za "glavnica"
-
-      if(loanType === "anuitet"){
-        currentPayment = annuityPayment(remaining, r, remainingTerm);
-      } else {
-        basePrincipalPerMonth = P / N_total;
-      }
-
-      while(remaining > 1e-8 && guard < 10000){
-        guard++;
-
-        let paymentThisMonth, interest, principalPay;
-        let lump = 0;
-
-        if(loanType === "anuitet"){
-          interest = remaining * r;
-          principalPay = currentPayment - interest;
-          if(principalPay > remaining){
-            principalPay = remaining;
-            paymentThisMonth = principalPay + interest;
-          } else {
-            paymentThisMonth = currentPayment;
-          }
-        } else {
-          // fiksna glavnica po segmentu
-          principalPay = Math.min(basePrincipalPerMonth, remaining);
-          interest = remaining * r;
-          paymentThisMonth = principalPay + interest;
-        }
-
-        // štednja iz "mjesečnog odvajanja"
-        const saveAdd = Math.max(allocation - paymentThisMonth, 0);
-        savings += saveAdd;
-
-        // redovna uplata
-        remaining -= principalPay;
-        if(remaining < 1e-8){ remaining = 0; }
-
-        // godišnja prijevremena uplata
-        if(monthIndex % 12 === 0 && remaining > 0){
-          lump = Math.min(savings, remaining);
-          remaining -= lump;
-          savings -= lump;
-          totalLump += lump;
-          if(remaining < 1e-8){ remaining = 0; }
-
-          // re-amortizacija nakon prijevremene uplate:
-          // cilj: SMANJITI RATU, zadržati krajnji rok
-          remainingTerm = N_total - monthIndex;
-          if(remainingTerm < 1){ remainingTerm = 1; }
-
-          if(remaining > 0){
-            if(loanType === "anuitet"){
-              currentPayment = annuityPayment(remaining, r, remainingTerm);
-            } else {
-              basePrincipalPerMonth = remaining / remainingTerm;
-            }
-          }
-        }
-
-        totalInterest += interest;
-
-        rows.push({
-          month: monthIndex,
-          payment: paymentThisMonth,
-          interest: interest,
-          principal: principalPay,
-          lump: lump,
-          savings: savings,
-          remaining: remaining
-        });
-
-        if(remaining <= 0){
-          break;
-        }
-
-        monthIndex++;
-      }
-
-      return {
-        rows,
-        totalInterest,
-        totalLump,
-        monthsToFinish: monthIndex
-      };
-    }
-
-    // ---------------------------------------
-    // Model 2: SKRATI ROK
-    // - nakon godišnje prijevremene uplate rata ostaje ista,
-    //   ali se rok skraćuje (otplatiš ranije)
-    // ---------------------------------------
-    function generateScheduleShortenTerm(P, annualRate, years, loanType, allocation){
-      const r = (annualRate/100)/12;
-      const N_total = Math.round(years*12);
-
-      let remaining = P;
-      let savings = 0;
-      let rows = [];
-      let totalInterest = 0;
-      let totalLump = 0;
-
-      let monthIndex = 1;
-      let guard = 0;
-
-      // fiksna rata / fiksni dio glavnice definirani na početku
-      let fixedPayment = 0;              // za anuitet
-      let basePrincipalFixed = P / N_total; // za glavnica
-
-      if(loanType === "anuitet"){
-        fixedPayment = annuityPayment(remaining, r, N_total);
-      }
-
-      while(remaining > 1e-8 && guard < 10000){
-        guard++;
-
-        let paymentThisMonth, interest, principalPay;
-        let lump = 0;
-
-        if(loanType === "anuitet"){
-          interest = remaining * r;
-          principalPay = fixedPayment - interest;
-          if(principalPay > remaining){
-            principalPay = remaining;
-            paymentThisMonth = principalPay + interest; // zadnji mjesec manja rata
-          } else {
-            paymentThisMonth = fixedPayment;
-          }
-        } else {
-          // fiksni dio glavnice baziran na početnom planu
-          principalPay = Math.min(basePrincipalFixed, remaining);
-          interest = remaining * r;
-          paymentThisMonth = principalPay + interest;
-        }
-
-        // štednja
-        const saveAdd = Math.max(allocation - paymentThisMonth, 0);
-        savings += saveAdd;
-
-        // redovna uplata
-        remaining -= principalPay;
-        if(remaining < 1e-8){ remaining = 0; }
-
-        // godišnja lump sum uplata, ali NE mijenjamo buduću ratu
-        if(monthIndex % 12 === 0 && remaining > 0){
-          lump = Math.min(savings, remaining);
-          remaining -= lump;
-          savings -= lump;
-          totalLump += lump;
-          if(remaining < 1e-8){ remaining = 0; }
-        }
-
-        totalInterest += interest;
-
-        rows.push({
-          month: monthIndex,
-          payment: paymentThisMonth,
-          interest: interest,
-          principal: principalPay,
-          lump: lump,
-          savings: savings,
-          remaining: remaining
-        });
-
-        if(remaining <= 0){
-          break;
-        }
-
-        monthIndex++;
-      }
-
-      return {
-        rows,
-        totalInterest,
-        totalLump,
-        monthsToFinish: monthIndex
-      };
-    }
-
-    // -----------------------
-    // Render sažetka
-    // -----------------------
-    function renderSummary(result, allocation, mode){
-      const box = document.getElementById("summaryBox");
-
-      if(!result || !result.rows || result.rows.length === 0){
-        box.innerHTML = `<div class="empty-state">
-          Još nema podataka. Ispuni formu iznad i klikni "Izračunaj plan".
-        </div>`;
-        return;
-      }
-
-      const firstPayment = result.rows[0].payment || 0;
-      const warningNeeded = result.rows.some(r => r.payment > allocation);
-
-      const months = result.monthsToFinish;
-      const durationTxt = humanDuration(months);
-
-      const totalInterest = result.totalInterest;
-      const totalLump = result.totalLump;
-
-      // zadnji red
-      const lastRow = result.rows[result.rows.length-1];
-      const endSavings = lastRow ? lastRow.savings : 0;
-
-      const warnHtml = warningNeeded
-        ? `<div class="warning">
-            ⚠ U nekim mjesecima rata je veća od zadanog "mjesečnog odvajanja".
-            Kalkulator i dalje pretpostavlja da ratu uspijevaš platiti,
-            ali tada nema dodatne štednje taj mjesec.
-          </div>`
-        : "";
-
-      const modelText = mode === "ratu"
-        ? "📉 Model: smanji ratu (banka nakon godišnje prijevremene uplate spusti buduće rate, krajnji rok ostaje ~isti)"
-        : "⏳ Model: skrati rok (banka ostavlja istu ratu, pa se kredit zatvara ranije)";
-
-      const disclaimerMain = mode === "ratu"
-        ? "Banka nakon svake godišnje prijevremene uplate smanjuje iduće rate tako da krajnji rok otplate nominalno ostane isti."
-        : "Banka nakon svake godišnje prijevremene uplate NE spušta ratu nego ostavlja istu mjesečnu ratu, pa se kredit otplati ranije.";
-
-      box.innerHTML = `
-        <div class="model-label">${modelText}</div>
-
-        <div class="summary-grid">
-
-          <div class="summary-item">
-            <div class="summary-label">
-              <span>Efektivno trajanje kredita</span>
-            </div>
-            <div class="summary-value">${durationTxt}</div>
-            <div class="summary-hint">Ukupan broj mjeseci dok saldo ne padne na 0.</div>
-          </div>
-
-          <div class="summary-item">
-            <div class="summary-label">
-              <span>Početna mjesečna rata</span>
-              <span class="accent">(mjesec 1)</span>
-            </div>
-            <div class="summary-value">${formatCurrency(firstPayment)}</div>
-            <div class="summary-hint">Razlika do "mjesečnog odvajanja" ide u štednju.</div>
-          </div>
-
-          <div class="summary-item">
-            <div class="summary-label">
-              <span>Ukupno plaćena kamata</span>
-            </div>
-            <div class="summary-value">${formatCurrency(totalInterest)}</div>
-            <div class="summary-hint">Zbroj svih mjesečnih kamata do zatvaranja kredita.</div>
-          </div>
-
-          <div class="summary-item">
-            <div class="summary-label">
-              <span>Prijevremene uplate</span>
-              <span class="accent">(1× godišnje)</span>
-            </div>
-            <div class="summary-value">${formatCurrency(totalLump)}</div>
-            <div class="summary-hint">Ukupan iznos štednje koja je svake godine spuštala glavnicu.</div>
-          </div>
-
-        </div>
-
-        ${warnHtml}
-
-        <div class="disclaimer">
-          ${disclaimerMain}<br/><br/>
-          Na kraju otplate preostala glavnica ≈ 0 €. Ako vidiš mali ostatak štednje (${formatCurrency(endSavings)}),
-          znači da zadnjom godišnjom uplatom otplatiš sve i ostane ti malo neiskorištene štednje.
-        </div>
-      `;
-    }
-
-    // -----------------------
-    // Render tablice (aktivni model)
-    // -----------------------
-    function updateScheduleYears(rows){
-      const select = document.getElementById("scheduleYear");
-      const selectedYear = Number(select.value);
-      const yearCount = Math.ceil(rows.length / 12);
-      let options = '<option value="0">Sve godine</option>';
-
-      for(let year = 1; year <= yearCount; year++){
-        options += `<option value="${year}">${year}. godina</option>`;
-      }
-
-      select.innerHTML = options;
-      select.value = selectedYear <= yearCount ? selectedYear : 0;
-    }
-
-    function renderTable(rows){
-      const tbody = document.querySelector("#scheduleTable tbody");
-
-      let html = "";
-      rows.forEach(r => {
-        html += `
-          <tr class="${r.lump > 0 ? "lump-row" : ""}">
-            <th scope="row" class="col-left">${r.month}</th>
-            <td>${formatCurrency(r.payment)}</td>
-            <td>${formatCurrency(r.interest)}</td>
-            <td>${formatCurrency(r.principal)}</td>
-            <td>${r.lump > 0 ? formatCurrency(r.lump) : "-"}</td>
-            <td>${formatCurrency(r.savings)}</td>
-            <td>${formatCurrency(r.remaining)}</td>
-          </tr>
-        `;
-      });
-
-      tbody.innerHTML = html;
-      document.querySelector(".table-wrapper").scrollTop = 0;
-    }
-
-    function summarizeYears(rows){
-      const years = [];
-
-      for(let i = 0; i < rows.length; i += 12){
-        const months = rows.slice(i, i + 12);
-        const lastMonth = months[months.length - 1];
-        const totals = {
-          year: Math.ceil(months[0].month / 12),
-          monthCount: months.length,
-          payment: 0,
-          interest: 0,
-          principal: 0,
-          lump: 0,
-          savings: lastMonth.savings,
-          remaining: lastMonth.remaining
-        };
-
-        for(const month of months){
-          totals.payment += month.payment;
-          totals.interest += month.interest;
-          totals.principal += month.principal;
-          totals.lump += month.lump;
-        }
-
-        years.push(totals);
-      }
-
-      return years;
-    }
-
-    function renderScheduleDetails(rows, annual){
-      const list = document.querySelector(".schedule-details");
-      const entries = annual ? summarizeYears(rows) : rows;
-
-      list.innerHTML = entries.map(r => {
-        const heading = annual
-          ? `${r.year}. godina (${r.monthCount} mj.)`
-          : `Mjesec ${r.month}`;
-        const paymentLabel = annual ? "Redovne uplate" : "Redovna rata";
-        const lumpLabel = annual ? "Prijevremene uplate" : "Prijevremena uplata";
-        const savingsLabel = annual ? "Ušteđevina (kraj razdoblja)" : "Ušteđevina (kraj mj.)";
-
-        return `
-          <details class="schedule-detail${r.lump > 0 ? " has-lump" : ""}">
-            <summary>
-              <span class="detail-heading">${heading}</span>
-              <span class="detail-preview">
-                <span class="detail-metric">
-                  <span>${paymentLabel}</span>
-                  <strong>${formatCurrency(r.payment)}</strong>
-                </span>
-                ${annual ? `
-                  <span class="detail-metric">
-                    <span>Ukupna kamata</span>
-                    <strong>${formatCurrency(r.interest)}</strong>
-                  </span>
-                  <span class="detail-metric">
-                    <span>${lumpLabel}</span>
-                    <strong>${formatCurrency(r.lump)}</strong>
-                  </span>
-                ` : ""}
-                <span class="detail-metric">
-                  <span>Preostala glavnica</span>
-                  <strong>${formatCurrency(r.remaining)}</strong>
-                </span>
-              </span>
-            </summary>
-            <dl class="detail-fields">
-              ${annual ? "" : `
-                <dt>Kamata dio</dt>
-                <dd>${formatCurrency(r.interest)}</dd>
-                <dt>${lumpLabel}</dt>
-                <dd>${formatCurrency(r.lump)}</dd>
-              `}
-              <dt>Otplata glavnice</dt>
-              <dd>${formatCurrency(r.principal)}</dd>
-              <dt>${savingsLabel}</dt>
-              <dd>${formatCurrency(r.savings)}</dd>
-            </dl>
-          </details>
-        `;
-      }).join("");
-
-      list.scrollTop = 0;
-    }
-
-    function renderSchedule(){
-      const res = activeTab === "ratu" ? lastResultRatu : lastResultRok;
-      const rows = res ? res.rows : [];
-      const selectedYear = Number(document.getElementById("scheduleYear").value);
-      const visibleRows = selectedYear
-        ? rows.slice((selectedYear - 1) * 12, selectedYear * 12)
-        : rows;
-      const isTable = activeScheduleView === "table";
-      const descriptions = {
-        table: "Svaki red = 1 mjesec. Plava pozadina označava prijevremenu uplatu glavnice.",
-        monthly: "Otvori mjesec za sve iznose. Plava pozadina označava prijevremenu uplatu glavnice.",
-        annual: "Ukupni iznosi po godinama i stanje glavnice na kraju svakog razdoblja."
-      };
-
-      document.getElementById("scheduleEmpty").hidden = rows.length > 0;
-      document.getElementById("scheduleContent").hidden = rows.length === 0;
-      document.getElementById("scheduleTableView").hidden = !isTable;
-      document.getElementById("scheduleDetailView").hidden = isTable;
-      document.getElementById("scheduleDescription").textContent = descriptions[activeScheduleView];
-
-      if(isTable){
-        document.querySelector(".schedule-details").innerHTML = "";
-        renderTable(visibleRows);
-      } else {
-        document.querySelector("#scheduleTable tbody").innerHTML = "";
-        renderScheduleDetails(visibleRows, activeScheduleView === "annual");
-      }
-    }
-
-    // -----------------------
-    // Render cijelog UI-a za aktivni tab
-    // -----------------------
-    function renderUI(){
-      const res = activeTab === "ratu" ? lastResultRatu : lastResultRok;
-      const labelEl = document.querySelector(".activeModelLabel");
-      const rows = res ? res.rows : [];
-
-      renderSummary(res, allocationCurrent, activeTab);
-      updateScheduleYears(rows);
-      renderSchedule();
-
-      if(labelEl){
-        labelEl.textContent = activeTab === "ratu" ? "Model: smanji ratu" : "Model: skrati rok";
-      }
-    }
-
-    // -----------------------
-    // Glavna kalk funkcija
-    // -----------------------
-    function recalc(){
-      const principal = parseFloat(document.getElementById("principal").value);
-      const rate = parseFloat(document.getElementById("rate").value);
-      const years = parseFloat(document.getElementById("years").value);
-      const type = document.getElementById("type").value;
-      const allocation = parseFloat(document.getElementById("allocation").value);
-
-      allocationCurrent = allocation;
-
-      if(
-        isNaN(principal) || principal<=0 ||
-        isNaN(rate) || rate<0 ||
-        isNaN(years) || years<=0 ||
-        isNaN(allocation) || allocation<0
-      ){
-        lastResultRatu = null;
-        lastResultRok = null;
-        renderUI();
-        return;
-      }
-
-      lastResultRatu = generateScheduleReducePayment(principal, rate, years, type, allocation);
-      lastResultRok  = generateScheduleShortenTerm(principal, rate, years, type, allocation);
-
-      renderUI();
-    }
-
-    // -----------------------
-    // Eventi
-    // -----------------------
-    document.addEventListener("DOMContentLoaded", () => {
-      const form = document.getElementById("calcForm");
-      const tableWrapper = document.querySelector(".table-wrapper");
-      const swipeHint = document.querySelector(".swipe-hint");
-
-      const tableObserver = new ResizeObserver(() => {
-        swipeHint.hidden = tableWrapper.scrollWidth <= tableWrapper.clientWidth;
-      });
-      tableObserver.observe(tableWrapper);
-      tableObserver.observe(document.getElementById("scheduleTable"));
-
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        recalc();
-      });
-
-      document.getElementById("scheduleYear").addEventListener("change", renderSchedule);
-
-      const viewButtons = document.querySelectorAll(".schedule-views .tab-button");
-      viewButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeScheduleView = btn.dataset.view;
-          viewButtons.forEach(button => {
-            button.classList.toggle("active", button === btn);
-            button.setAttribute("aria-pressed", button === btn);
-          });
-          renderSchedule();
-        });
-      });
-
-      // tabovi
-      const modelButtons = document.querySelectorAll("#tabs .tab-button");
-      modelButtons.forEach(btn => {
-        btn.addEventListener("click", () => {
-          activeTab = btn.getAttribute("data-tab");
-
-          // aktivna klasa
-          modelButtons.forEach(b => {
-            b.classList.toggle("active", b === btn);
-            b.setAttribute("aria-pressed", b === btn);
-          });
-
-          renderUI();
-        });
-      });
-
-      // inicijalni primjer s default vrijednostima
-      recalc();
-    });
-  </script>
 </body>
 </html>

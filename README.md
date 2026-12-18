@@ -1,211 +1,71 @@
-# Stambeni kredit kalkulator – simulacija otplate, prijevremenih uplata i refinanciranja
+# Kalkulator stambenog kredita i prijevremene otplate
 
-> ⚠ Ovaj kalkulator i README generirani su uz pomoć LLM asistenta (GPT-5 Thinking).  
-> Kod je demo / edukativan i ne predstavlja financijski savjet.
+Web aplikacija za usporedbu dvije strategije godišnje prijevremene otplate stambenog kredita uz isti mjesečni budžet. Prikazuje trajanje otplate, ukupno plaćenu kamatu, buduće mjesečne rate i preostalu glavnicu.
 
----
+Sve se računa u pregledniku. Podaci se ne šalju na poslužitelj.
 
-## 🏠 Što je ovo?
+## Strategije otplate
 
-Jednostrana (single-file) web aplikacija koja:
-- modelira stambeni kredit kroz mjesece,
-- simulira da svaki mjesec odvajaš određeni iznos novca (`mjesečno odvajanje`),
-- svake godine radi prijevremenu uplatu te štednje u glavnicu,
-- pokazuje kako to utječe na:
-  - ukupno plaćenu kamatu,
-  - preostalu glavnicu,
-  - trajanje kredita,
-  - visinu budućih rata.
+### Smanji ratu
 
-Aplikacija ti pomaže odgovoriti na vrlo praktično pitanje:
+Nakon godišnje prijevremene uplate preostala glavnica raspoređuje se na preostale mjesece ugovorenog roka. Ovisno o načinu otplate, ponovno se izračunava iznos anuiteta ili fiksni mjesečni dio glavnice. Niže rate ostavljaju više novca za štednju i sljedeću prijevremenu uplatu. Kredit može biti potpuno otplaćen i prije ugovorenog roka.
 
-> "Isplati li mi se godišnje ubacivati dodatnu uplatu u kredit — i je li mi bolje da banka smanji buduću ratu ili da mi skrati rok otplate?"
+### Skrati rok
 
-Sve se računa u pregledniku (čisti HTML/CSS/JS). Nema backend-a, nema slanja podataka.
+Nakon godišnje prijevremene uplate nastavljaš plaćati isti anuitet ili isti mjesečni dio glavnice, ovisno o načinu otplate. Kod otplate s fiksnim dijelom glavnice ukupna rata s vremenom pada zbog smanjenja kamate. Dodatne uplate mogu skratiti trajanje otplate.
 
----
+## Podaci o kreditu
 
-## 🔁 Dva modela otplate koje možeš usporediti
+- **Iznos kredita (glavnica)** – iznos koji posuđuješ u eurima.
+- **Godišnja nominalna kamatna stopa (NKS)** – fiksna godišnja stopa iz ugovora. Mjesečna kamatna stopa dobiva se dijeljenjem NKS-a s 12.
+- **Ugovoreni rok otplate** – početni rok u godinama, primjerice 30 godina odnosno 360 mjeseci.
+- **Način otplate**
+  - **Anuiteti** – jednake mjesečne rate između godišnjih prilagodbi. Kamata pada, a dio rate za glavnicu raste.
+  - **Fiksni dio glavnice** – jednaki mjesečni dijelovi glavnice uz kamatu na preostali dug. Ukupna rata pada kako se glavnica smanjuje.
+- **Mjesečni budžet za otplatu** – iznos namijenjen redovnoj rati i štednji za prijevremenu otplatu. Ako je rata 700 €, a budžet 900 €, mjesečno odvajaš 200 € u štednju.
 
-Aplikacija nudi dvije strategije nakon godišnje prijevremene uplate:
+Ako je redovna rata veća od budžeta, kalkulator prikazuje upozorenje i pretpostavlja da razliku možeš pokriti drugim sredstvima. Štednja se u tim mjesecima ne povećava.
 
-### 1. 📉 "Smanji ratu"
-- Svakih 12 mjeseci uzme se akumulirana štednja i jednokratno uplati u glavnicu kredita.
-- Nakon te uplate banka *smanjuje buduću mjesečnu ratu* (re-amortizacija), a nominalni kraj kredita ostaje otprilike isti.
-- Efekt: plaćaš manju mjesečnu ratu kroz ostatak trajanja.
+## Kako se računa otplata
 
-Modelira situaciju "želim rasteretiti mjesečni cash flow".
+Mjesečna kamata izračunava se na stanje glavnice na početku mjeseca. Nakon redovne rate glavnica se umanjuje za otplaćeni dio glavnice, a razlika između budžeta i rate dodaje se štednji.
 
-### 2. ⏳ "Skrati rok"
-- Isto: svaka godina štednja ide u glavnicu.
-- Ali nakon toga rata ostaje ista kao i prije.
-- Zbog toga se kredit otplati brže nego originalno planirano — rok (trajanje u mjesecima/godinama) se skraćuje.
-- Efekt: ukupno manje kamata, raniji izlaz iz duga.
+Svakih 12 mjeseci, nakon redovne rate, uplaćuje se akumulirana štednja do visine preostalog duga. Kod strategije **Smanji ratu** izračunava se nova rata za preostali rok. Kod strategije **Skrati rok** ugovoreni anuitet ili mjesečni dio glavnice nastavlja se primjenjivati do zadnje rate.
 
-Modelira situaciju "želim završiti kredit što ranije, rata mi je ok kakva je".
+Za anuitete se koristi standardna formula `A = P × r / (1 − (1 + r)⁻ⁿ)`, gdje je `P` preostala glavnica, `r` mjesečna kamatna stopa u decimalnom obliku, a `n` broj preostalih ugovorenih mjeseci. Pri nultoj kamati anuitet je `P / n`. Posljednja rata prilagođava se preostaloj glavnici.
 
-U sučelju imaš tabove za prebacivanje između ova dva modela.  
-Za svaki model dobiješ svoj sažetak i detaljan otplatni plan.
+Preostala štednja može se zadržati ako kredit završi redovnom ratom prije sljedeće godišnje uplate ili ako je preostali dug manji od ušteđenog iznosa.
 
----
+## Pregled rezultata
 
-## 🧮 Ulazni parametri
+Usporedba prikazuje ukupno plaćenu kamatu i trajanje otplate za obje strategije istodobno. Odabirom jedne strategije prikazuje se njezina početna mjesečna rata, ukupne prijevremene uplate, štednja preostala nakon zatvaranja kredita i pripadajući otplatni plan.
 
-U formi na vrhu unosiš:
+Otplatni plan nudi tri prikaza.
 
-- **Iznos kredita (€)**  
-  Početna glavnica kredita.
+- **Tablica** – mjesečni iznosi s vodoravnim pomicanjem na manjim zaslonima.
+- **Mjesečni detalji** – sklopivi prikaz svakog mjeseca s iznosima kamate, glavnice, štednje i prijevremene uplate.
+- **Godišnji pregled** – zbrojevi redovnih rata, kamata, otplate glavnice i prijevremenih uplata te stanja glavnice i štednje na kraju razdoblja.
 
-- **Godišnja kamatna stopa (%)**  
-  Fiksna nominalna kamatna stopa na godišnjoj razini.  
-  Pretvaramo je u mjesečnu stopu `r = (godišnja_stopа / 100) / 12`.
+Svaki se prikaz može filtrirati prema godini otplate. Na telefonima se početno otvaraju mjesečni detalji. Plava pozadina označava razdoblja s prijevremenim uplatama.
 
-- **Rok otplate (godina)**  
-  Koliko je kredit inicijalno planiran (npr. 30 godina → 360 mjeseci).
+## Pretpostavke i preciznost
 
-- **Vrsta otplate**
-  - `Anuitet`: fiksna mjesečna uplata (anuitet). S vremenom udio kamate pada, udio otplate glavnice raste.
-  - `Fiksna glavnica`: svaki mjesec vraćaš isti dio glavnice + kamatu na preostali dug. Rata je veća u početku, pa s vremenom pada.
+Simulacija pretpostavlja fiksnu nominalnu kamatnu stopu, štednju bez kamata i godišnje prijevremene uplate bez naknada. Za ukupni trošak kredita treba uzeti u obzir EKS, naknade, osiguranje i način obračuna iz stvarnog ugovora.
 
-- **Mjesečno odvajanje (€)**  
-  Koliko maksimalno mjesečno možeš izdvojiti za stan:
-  - dio ide na stvarnu ratu kredita,
-  - ostatak ide u internu "štednju" koja se ne troši odmah,
-  - ta štednja se jednom godišnje (svakih 12 mjeseci) odjednom uplati u kredit kao prijevremena otplata.
+Izračun koristi punu numeričku preciznost, dok se iznosi prikazuju zaokruženi na dvije decimale. Preostali dug manji od pola centa smatra se podmirenim. Bankovni obračun i zaokruživanje svake pojedine rate mogu dati drukčije iznose.
 
-Drugim riječima: ako ti je rata npr. 700 €, a ti si spreman izdvajati 900 €, tih dodatnih 200 € mjesečno se gomila i jednom godišnje spusti glavnicu.
+Kalkulator podržava najviše 10.000 mjeseci otplate (833 godine u obrascu). Ako uneseni ili izračunati iznosi premašuju podržani numerički raspon, prikazuje se poruka o pogrešci.
 
----
+## Pokretanje
 
-## 📊 Što dobiješ natrag
+1. Otvori `index.html` u pregledniku uz `style.css`, `script.js` i `favicon.ico` u istom direktoriju.
+2. Unesi podatke o kreditu i klikni **Izračunaj otplatu**.
+3. Prebacuj se između strategija **Smanji ratu** i **Skrati rok** te odaberi željeni prikaz otplatnog plana.
 
-### 1. Sažetak scenarija
-Za aktivni model (Smanji ratu / Skrati rok) prikazuje se:
+Gumb s informacijama uz naslov podataka o kreditu otvara objašnjenje simulacije i njezinih pretpostavki.
 
-- **Efektivno trajanje kredita**  
-  Koliko mjeseci/godina treba dok glavnica ne padne na 0, nakon svih godišnjih uplata.
+Aplikacija koristi HTML, CSS i JavaScript bez vanjskih biblioteka, poslužitelja ili postupka izgradnje.
 
-- **Početna mjesečna rata (mjesec 1)**  
-  Koliko iznosi rata u prvom mjesecu plana.
+## Napomena o autorstvu
 
-- **Ukupno plaćena kamata**  
-  Zbroj svih mjesečnih kamata koje si platio do potpunog zatvaranja kredita u tom modelu.
-
-- **Prijevremene uplate (1× godišnje)**  
-  Koliko € ukupno si uplatio iz štednje direktno u glavnicu kroz godine.
-
-- **Upozorenje ako tvoj `mjesečno odvajanje` < rata**  
-  Ako se dogodi da je planirana rata veća nego što si rekao da možeš izdvojiti, kalkulator to označi.  
-  Račun i dalje ide dalje (jer kredit *moraš* platiti), ali u tim mjesecima nema dodatne štednje.
-
-### 2. Detaljna tablica po mjesecima
-Za svaki mjesec vidiš:
-- redovna rata tog mjeseca,
-- koliko od toga je kamata, a koliko ide na glavnicu,
-- stanje privatne štednje na kraju mjeseca,
-- iznos "godišnje uplate na glavnicu" (vidljivo svakih 12 mj.),
-- preostala glavnica nakon uplate.
-
-Redovi u kojima se dogodila godišnja prijevremena uplata (lump sum) posebno su vizualno označeni.
-
----
-
-## 🧠 Kako simulacija radi pod haubom
-
-### Mjesečni koraci
-Za svaki mjesec:
-1. Izračuna se kamata na preostali dug.
-2. Izračuna se redovna uplata tog mjeseca (ovisno o vrsti otplate).
-3. Ažurira se preostala glavnica.
-4. Izračuna se koliko od tvojeg `mjesečno odvajanje` ostaje nakon plaćanja rate → to ide u virtualnu štednju.
-
-### Svakih 12 mjeseci
-- Cijela akumulirana štednja uplati se u kredit kao jednokratna uplata (prijevremena otplata).
-- Ostatak štednje se resetira (postaje 0 nakon uplate, osim ako je uplata bila veća od ostatka duga pa nešto ostane).
-
-### Razlika između modela
-- **Model "Smanji ratu":**  
-  Nakon te godišnje uplate radi se *re-amortizacija*: ponovo se izračuna nova buduća rata tako da se sadašnji ostatak duga raspodijeli preko PREOSTALIH mjeseci do prvotnog kraja.  
-  → Rata padne, rok ostaje ~isti.
-
-- **Model "Skrati rok":**  
-  Nakon godišnje uplate ne mijenja se rata.  
-  → Ako stalno plaćaš istu (relativno veću) ratu na sve manju glavnicu, dug nestane ranije, pa se rok skraćuje.
-
-Kod obje strategije zbrajaju se:
-- ukupno plaćena kamata,
-- ukupno uplaćeno izvanredno u glavnicu,
-- broj mjeseci do potpune otplate.
-
----
-
-## 🖥️ Tehnička arhitektura
-
-- **Front-end samo**  
-  - `index.html` sadrži sve: HTML, CSS (tamni theme), JavaScript logiku.
-  - Nije potreban build alat, server, backend.
-
-- **UI elementi**  
-  - Forma za ulazne parametre.
-  - Dva taba za prebacivanje strategije (📉 smanji ratu / ⏳ skrati rok).
-  - Sažetak rezultata i upozorenja.
-  - Tablica mjesečnih podataka.
-
-- **State u JS-u**  
-  - `activeTab` određuje koji model je trenutno aktivan.
-  - `lastResultRatu` i `lastResultRok` drže rezultate simulacije za oba modela.
-  - Kad promijeniš tab, UI se rerenda bez ponovnog računanja.
-
-- **Bez vanjskih biblioteka**  
-  - Nema frameworka, nema jQueryja, nema grafova zasad.
-
----
-
-## 🚧 Ograničenja modela
-
-Ovo je edukativni simulacijski alat, ne bankarski izračun.
-
-Konkretno:
-- Pretpostavlja fiksnu kamatnu stopu kroz cijeli period.
-- Pretpostavlja da banka dopušta godišnje izvanredne uplate bez naknade i bez ograničenja.
-- Pretpostavlja idealizirano re-amortiziranje:
-  - u modelu "smanji ratu" – rata se odmah prilagodi savršeno matematički nakon uplate,
-  - u modelu "skrati rok" – rata ostaje identična, skraćuje se samo rok.
-- Ne uračunava poreze, inflaciju, promjene EURIBOR-a, policu osiguranja, trošak života, naknade banke itd.
-- Za "fiksna glavnica" model uzima ravnomjerno linearan pad glavnice; neke banke rade malo drugačije zaokruživanje.
-
-Drugim riječima: cilj je razumjeti trendove (koliko rata pada ili koliko se rok skraćuje), a ne dobiti službeni otplatni plan banke.
-
----
-
-## 🏁 Kako koristiti
-
-1. Otvori HTML datoteku u pregledniku (Chrome, Firefox, Safari…).
-2. Unesi:
-   - Iznos kredita (npr. 123456),
-   - Kamatnu stopu (npr. 3.5),
-   - Rok (npr. 30),
-   - Tip otplate (anuitet ili fiksna glavnica),
-   - Koliko mjesečno možeš stvarno izdvojiti (npr. 800 €).
-3. Klikni **"Izračunaj plan"**.
-4. Pregledaj:
-   - tab **📉 Smanji ratu**,
-   - tab **⏳ Skrati rok**.
-5. U sažetku vidiš:
-   - kolika je ukupna kamata po svakom scenariju,
-   - koliko brzo se kredit zatvara u godinama/mjesecima,
-   - koliko si ukupno ubacio prijevremeno.
-6. U tablici ispod možeš vidjeti ponašanje kredita mjesec po mjesec.
-
-Tipično korištenje:
-- promijeni `mjesečno odvajanje` i vidi koliko to zapravo ubrzava otplatu.
-- prebaci se između dva modela da vidiš što tebi ima više smisla: rasterećenje rate ili agresivno skraćenje roka.
-
----
-
-## 📌 Napomena o autorstvu
-
-Ovaj kalkulator i ovaj README generirani su uz pomoć LLM asistenta (GPT-5 Thinking), na temelju korisničkih uputa.  
-Kod treba pregledati, validirati i prilagoditi prije stvarne financijske odluke ili pregovora s bankom.
-
----
+Izvorni kalkulator i README izrađeni su uz pomoć LLM asistenta (GPT-5 Thinking) na temelju korisničkih uputa. Kalkulator služi za informativnu usporedbu scenarija otplate.
