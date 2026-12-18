@@ -40,13 +40,15 @@ Preostala štednja može se zadržati ako kredit završi redovnom ratom prije sl
 
 Usporedba prikazuje ukupno plaćenu kamatu i trajanje otplate za obje strategije istodobno. Odabirom jedne strategije prikazuje se njezina početna mjesečna rata, ukupne prijevremene uplate, štednja preostala nakon zatvaranja kredita i pripadajući otplatni plan.
 
+Interaktivni graf prikazuje preostalu glavnicu, mjesečnu ratu ili kumulativno plaćenu kamatu za obje strategije. Odaberi mjesec dodirom grafa, pokazivačem miša ili klizačem za usporedbu točnih iznosa.
+
 Otplatni plan nudi tri prikaza.
 
-- **Tablica** – mjesečni iznosi s vodoravnim pomicanjem na manjim zaslonima.
+- **Tablica** – svi mjesečni iznosi grupirani po godinama. Na uskim zaslonima kronološki prikaz uključuje grafički omjer kamate i glavnice unutar mjesečne rate.
 - **Mjesečni detalji** – sklopivi prikaz svakog mjeseca s iznosima kamate, glavnice, štednje i prijevremene uplate.
-- **Godišnji pregled** – zbrojevi redovnih rata, kamata, otplate glavnice i prijevremenih uplata te stanja glavnice i štednje na kraju razdoblja.
+- **Godišnji pregled** – ukupno uplaćeno (redovne rate i prijevremene uplate), kamata, prijevremene uplate i preostala glavnica. Otvaranjem godine dostupni su i ostali iznosi.
 
-Svaki se prikaz može filtrirati prema godini otplate. Na telefonima se početno otvaraju mjesečni detalji. Plava pozadina označava razdoblja s prijevremenim uplatama.
+Svaki se prikaz može filtrirati prema godini otplate. Na telefonima se početno prikazuje godišnji pregled. Plava pozadina označava razdoblja s prijevremenim uplatama.
 
 ## Pretpostavke i preciznost
 

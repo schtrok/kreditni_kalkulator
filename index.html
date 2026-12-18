@@ -119,12 +119,51 @@
       </section>
     </div>
 
+    <section class="card chart-card" aria-labelledby="chartTitle">
+      <div class="section-head">
+        <div>
+          <h2 id="chartTitle">Kretanje otplate</h2>
+          <p class="sub">Odaberi prikaz i pomakni pokazivač po grafu za usporedbu iznosa u pojedinom mjesecu.</p>
+        </div>
+      </div>
+      <div id="chartEmpty" class="empty-state">Graf će se prikazati nakon izračuna otplate.</div>
+      <div id="chartContent" hidden>
+        <div class="chart-controls" role="group" aria-label="Podaci na grafu">
+          <button type="button" class="tab-button active" data-metric="remaining" aria-pressed="true">Preostala glavnica</button>
+          <button type="button" class="tab-button" data-metric="payment" aria-pressed="false">Mjesečna rata</button>
+          <button type="button" class="tab-button" data-metric="interest" aria-pressed="false">Kumulativna kamata</button>
+        </div>
+        <div class="chart-legend">
+          <span><span class="legend-line legend-ratu" aria-hidden="true"></span>Smanji ratu</span>
+          <span><span class="legend-line legend-rok" aria-hidden="true"></span>Skrati rok</span>
+        </div>
+        <canvas id="repaymentChart" role="img" aria-label="Graf kretanja otplate za obje strategije"></canvas>
+        <div class="chart-selection">
+          <div class="chart-month">
+            <label for="chartMonth">Mjesec otplate</label>
+            <output id="chartMonthLabel" for="chartMonth">—</output>
+          </div>
+          <input type="range" id="chartMonth" min="0" max="1" value="0" step="1" />
+          <div class="chart-values" aria-live="polite">
+            <div class="chart-value ratu-value">
+              <span>Smanji ratu</span>
+              <strong id="chartValueRatu">—</strong>
+            </div>
+            <div class="chart-value rok-value">
+              <span>Skrati rok</span>
+              <strong id="chartValueRok">—</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TABLE CARD -->
     <section class="card schedule-card">
       <div class="section-head">
         <div>
           <h2 id="scheduleTitle">Otplatni plan</h2>
-          <p id="scheduleDescription" class="sub">Svaki red prikazuje jedan mjesec otplate. Plava pozadina označava prijevremenu uplatu glavnice.</p>
+          <p id="scheduleDescription" class="sub">Mjesečni iznosi grupirani po godinama. Plava pozadina označava prijevremenu uplatu glavnice.</p>
         </div>
         <span class="activeModelLabel">Smanji ratu</span>
       </div>
@@ -136,9 +175,9 @@
       <div id="scheduleContent" hidden>
         <div class="schedule-controls">
           <div class="schedule-views" role="group" aria-label="Prikaz otplatnog plana">
+            <button type="button" class="tab-button" data-view="annual" aria-pressed="false" aria-controls="scheduleDetailView">Godišnji pregled</button>
             <button type="button" class="tab-button active" data-view="table" aria-pressed="true" aria-controls="scheduleTableView">Tablica</button>
             <button type="button" class="tab-button" data-view="monthly" aria-pressed="false" aria-controls="scheduleDetailView">Mjesečni detalji</button>
-            <button type="button" class="tab-button" data-view="annual" aria-pressed="false" aria-controls="scheduleDetailView">Godišnji pregled</button>
           </div>
           <div class="field">
             <label for="scheduleYear">Godina otplate</label>
@@ -149,28 +188,26 @@
         </div>
 
         <div id="scheduleTableView">
-          <p class="swipe-hint" hidden>← Pomakni tablicu vodoravno za prikaz svih stupaca. →</p>
-
-          <div class="table-wrapper" role="region" aria-labelledby="scheduleTitle" tabindex="0">
-            <table id="scheduleTable">
-              <thead>
-                <tr>
-                  <th scope="col" class="col-left">Mjesec</th>
-                  <th scope="col">Redovna rata</th>
-                  <th scope="col">Kamata</th>
-                  <th scope="col">Redovna otplata glavnice</th>
-                  <th scope="col">Prijevremena uplata</th>
-                  <th scope="col">Štednja na kraju mj.</th>
-                  <th scope="col">Preostala glavnica</th>
+          <div class="table-wrapper">
+            <table id="scheduleTable" role="table" aria-labelledby="scheduleTitle">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader" class="col-left">Mjesec</th>
+                  <th scope="col" role="columnheader">Redovna rata</th>
+                  <th scope="col" role="columnheader">Kamata</th>
+                  <th scope="col" role="columnheader">Redovna otplata glavnice</th>
+                  <th scope="col" role="columnheader">Prijevremena uplata</th>
+                  <th scope="col" role="columnheader">Štednja na kraju mj.</th>
+                  <th scope="col" role="columnheader">Preostala glavnica</th>
                 </tr>
               </thead>
-              <tbody></tbody>
+              <tbody role="rowgroup"></tbody>
             </table>
           </div>
         </div>
 
         <div id="scheduleDetailView" hidden>
-          <div class="schedule-details" role="region" aria-labelledby="scheduleTitle" tabindex="0"></div>
+          <div class="schedule-details" role="region" aria-labelledby="scheduleTitle"></div>
         </div>
       </div>
     </section>

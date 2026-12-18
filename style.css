@@ -11,6 +11,9 @@
   --border: #2d3e50;
   --border-soft: #263547;
   --row-accent: #1c3446;
+  --chart-ratu: #55c5ed;
+  --chart-rok: #b7a3ff;
+  --interest-color: #efbf70;
   --radius-lg: 1.125rem;
   --radius-md: .75rem;
 }
@@ -624,6 +627,138 @@ button:disabled {
   line-height: 1.5;
 }
 
+/* Repayment chart */
+.chart-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .2rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: .25rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--field);
+}
+
+.chart-controls .tab-button {
+  min-width: 0;
+  min-height: 36px;
+  padding: .5rem .85rem;
+  border: 0;
+  border-radius: .5rem;
+  background: transparent;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.chart-controls .tab-button:hover,
+.chart-controls .tab-button.active {
+  color: var(--text);
+  background: #2b4358;
+}
+
+.chart-controls .tab-button.active {
+  font-weight: 650;
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.15rem;
+  margin: 1rem 0 .75rem;
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.chart-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 1.5rem;
+  border-top: 3px solid var(--chart-ratu);
+}
+
+.legend-rok {
+  border-top: 3px dashed var(--chart-rok);
+}
+
+#repaymentChart {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: clamp(245px, 30vw, 345px);
+  border-radius: var(--radius-md);
+  background: var(--field);
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.chart-selection {
+  margin-top: .9rem;
+}
+
+.chart-month {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem;
+  color: var(--muted);
+  font-size: .83rem;
+}
+
+.chart-month output {
+  color: var(--text);
+  font-weight: 650;
+}
+
+#chartMonth {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin: 0 0 .65rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.chart-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.chart-value {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  min-width: 0;
+  padding: .75rem .9rem;
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--chart-ratu);
+  border-radius: .625rem;
+  background: var(--field);
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.rok-value {
+  border-left-color: var(--chart-rok);
+}
+
+.chart-value strong {
+  color: var(--text);
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
 /* Schedule */
 .activeModelLabel {
   display: inline-flex;
@@ -693,19 +828,9 @@ button:disabled {
   font-weight: 650;
 }
 
-.swipe-hint {
-  margin: 0 0 .65rem;
-  color: var(--muted);
-  font-size: .8rem;
-  line-height: 1.4;
-}
-
 .table-wrapper {
   width: 100%;
   min-width: 0;
-  max-height: min(68vh, 42rem);
-  overflow: auto;
-  overscroll-behavior-x: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--field);
@@ -714,8 +839,9 @@ button:disabled {
 table {
   border-collapse: separate;
   border-spacing: 0;
+  table-layout: fixed;
   width: 100%;
-  min-width: 800px;
+  min-width: 0;
   color: var(--text);
   font-size: .84rem;
   font-variant-numeric: tabular-nums;
@@ -732,10 +858,11 @@ thead th {
 
 th,
 td {
-  padding: .78rem .75rem;
+  padding: .78rem .6rem;
   text-align: right;
   line-height: 1.3;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -744,17 +871,31 @@ th {
 }
 
 th.col-left {
-  position: sticky;
-  left: 0;
-  z-index: 1;
   text-align: left;
   background: var(--field);
   border-right: 1px solid var(--border-soft);
 }
 
 thead th.col-left {
-  z-index: 3;
+  width: 9%;
   background: var(--raised);
+  border-top-left-radius: var(--radius-md);
+}
+
+thead th:last-child {
+  border-top-right-radius: var(--radius-md);
+}
+
+tbody:last-child tr:last-child > * {
+  border-bottom: 0;
+}
+
+tbody:last-child tr:last-child th.col-left {
+  border-bottom-left-radius: var(--radius-md);
+}
+
+tbody:last-child tr:last-child td:last-child {
+  border-bottom-right-radius: var(--radius-md);
 }
 
 tbody tr:nth-child(even) {
@@ -775,13 +916,37 @@ tbody tr.lump-row td:nth-child(5) {
   font-weight: 650;
 }
 
+.year-heading th {
+  padding: .65rem .75rem;
+  text-align: left;
+  color: var(--text);
+  background: var(--raised);
+  font-weight: 650;
+}
+
+.year-heading-content {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+}
+
+.year-range {
+  color: var(--muted);
+  font-size: .76rem;
+  font-weight: 400;
+}
+
+.payment-split {
+  display: none;
+}
+
 .schedule-details {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
   gap: .75rem;
   align-items: start;
-  max-height: min(68vh, 42rem);
-  overflow: auto;
   padding: 3px;
 }
 
@@ -867,7 +1032,6 @@ tbody tr.lump-row td:nth-child(5) {
 
 button:focus-visible,
 summary:focus-visible,
-.table-wrapper:focus-visible,
 .schedule-details:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -937,6 +1101,179 @@ summary:focus-visible,
   }
 }
 
+@media (min-width: 721px) and (max-width: 900px) {
+  #scheduleTable {
+    font-size: .78rem;
+  }
+
+  #scheduleTable th,
+  #scheduleTable td {
+    padding: .7rem .35rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .table-wrapper {
+    border: 0;
+    background: transparent;
+  }
+
+  #scheduleTable {
+    display: block;
+  }
+
+  #scheduleTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  #scheduleTable .month-group {
+    display: block;
+    margin-bottom: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--field);
+  }
+
+  #scheduleTable .year-heading {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: block;
+    background: var(--raised);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  #scheduleTable .year-heading th {
+    display: block;
+    padding: .65rem .85rem;
+    border-radius: inherit;
+  }
+
+  #scheduleTable .month-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: .4rem .8rem;
+    padding: .75rem .85rem;
+    border-bottom: 1px solid var(--border-soft);
+    background: transparent;
+  }
+
+  #scheduleTable .month-row:last-child {
+    border-bottom: 0;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+
+  #scheduleTable .month-row.lump-row {
+    background: var(--row-accent);
+    border-left: 3px solid var(--accent);
+    padding-left: calc(.85rem - 3px);
+  }
+
+  #scheduleTable .month-row th.col-left {
+    grid-column: 1 / -1;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: .95rem;
+    font-weight: 650;
+  }
+
+  #scheduleTable .month-row th.col-left::before {
+    content: "Mjesec ";
+  }
+
+  #scheduleTable .month-row td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+    font-size: .9rem;
+    font-weight: 550;
+  }
+
+  #scheduleTable .month-row td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: .08rem;
+    color: var(--muted);
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  #scheduleTable .month-row .payment-cell,
+  #scheduleTable .month-row .remaining-cell {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .3rem .6rem;
+    text-align: right;
+    font-weight: 650;
+  }
+
+  #scheduleTable .payment-cell::before,
+  #scheduleTable .remaining-cell::before {
+    margin: 0;
+    text-align: left;
+  }
+
+  .payment-value {
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .payment-split {
+    display: block;
+    appearance: none;
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 7px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .payment-split::-webkit-meter-bar {
+    height: 7px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .payment-split::-webkit-meter-optimum-value {
+    background: var(--interest-color);
+    border-radius: 999px 0 0 999px;
+  }
+
+  .payment-split::-moz-meter-bar {
+    background: var(--interest-color);
+    border-radius: 999px 0 0 999px;
+  }
+
+  #scheduleTable .month-row .interest-cell::before {
+    color: var(--interest-color);
+  }
+
+  #scheduleTable .month-row .principal-cell::before {
+    color: var(--accent);
+  }
+
+  #scheduleTable .month-row .remaining-cell {
+    padding-top: .5rem;
+    border-top: 1px solid var(--border-soft);
+  }
+}
+
 @media (max-width: 600px) {
   body {
     padding: .85rem;
@@ -990,6 +1327,7 @@ summary:focus-visible,
   }
 
   .schedule-views,
+  .chart-controls,
   .schedule-controls .field {
     width: 100%;
   }
@@ -998,7 +1336,8 @@ summary:focus-visible,
     padding: .85rem;
   }
 
-  .schedule-controls .tab-button {
+  .schedule-controls .tab-button,
+  .chart-controls .tab-button {
     padding-inline: .35rem;
     min-height: 44px;
   }
@@ -1007,10 +1346,10 @@ summary:focus-visible,
     font-size: 1rem;
   }
 
-  th,
-  td {
-    padding: .7rem .65rem;
+  #chartMonth {
+    min-height: 44px;
   }
+
 }
 
 @media (max-width: 359px) {
