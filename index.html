@@ -4,381 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0" />
   <title>Stambeni kredit kalkulator – ratu vs. rok</title>
-  <style>
-    :root {
-      --bg:#0f172a;
-      --surface:#1e293b;
-      --surface-alt:#334155;
-      --text:#f8fafc;
-      --muted:#94a3b8;
-      --accent:#38bdf8;
-      --border:rgba(148,163,184,.25);
-      --border-soft:rgba(148,163,184,.12);
-      --row-accent:rgba(56,189,248,.07);
-      --radius-lg:1rem;
-      --radius-md:.75rem;
-      --radius-sm:.5rem;
-    }
-
-    * {
-      box-sizing:border-box;
-      -webkit-font-smoothing:antialiased;
-    }
-
-    body {
-      margin:0;
-      background:var(--bg);
-      color:var(--text);
-      font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-      min-height:100vh;
-      display:flex;
-      justify-content:center;
-      padding:2rem;
-    }
-
-    .app {
-      width:100%;
-      max-width:1300px;
-      display:flex;
-      flex-direction:column;
-      gap:1.5rem;
-    }
-
-    header .title {
-      font-size:1.25rem;
-      font-weight:600;
-      color:var(--text);
-      display:flex;
-      align-items:center;
-      gap:.5rem;
-      flex-wrap:wrap;
-    }
-
-    header .badge {
-      background:var(--row-accent);
-      color:var(--accent);
-      border:1px solid var(--accent);
-      border-radius:999px;
-      font-size:.7rem;
-      line-height:1;
-      font-weight:500;
-      padding:.4rem .6rem;
-    }
-
-    header .tagline {
-      font-size:.9rem;
-      color:var(--muted);
-      margin-top:.25rem;
-      max-width:800px;
-      line-height:1.4;
-    }
-
-    .card {
-      background:var(--surface);
-      border:1px solid var(--border-soft);
-      border-radius:var(--radius-lg);
-      box-shadow:0 30px 80px rgba(0,0,0,.7);
-      padding:1.25rem 1.25rem 1rem;
-    }
-
-    .section-head {
-      display:flex;
-      flex-wrap:wrap;
-      align-items:baseline;
-      justify-content:space-between;
-      gap:.5rem;
-      margin-bottom:1rem;
-    }
-
-    .section-head h2 {
-      margin:0;
-      font-size:1rem;
-      font-weight:600;
-      color:var(--text);
-      display:flex;
-      align-items:center;
-      gap:.5rem;
-    }
-
-    .section-head h2 .dot {
-      width:.5rem;
-      height:.5rem;
-      background:var(--accent);
-      border-radius:999px;
-      box-shadow:0 0 12px var(--accent);
-    }
-
-    .section-head .sub {
-      font-size:.8rem;
-      color:var(--muted);
-      line-height:1.3;
-    }
-
-    /* Tabs */
-    .tabs {
-      display:flex;
-      flex-wrap:wrap;
-      gap:.5rem;
-      margin-bottom:.75rem;
-    }
-
-    .tab-button {
-      background:var(--surface-alt);
-      color:var(--text);
-      border:1px solid var(--border);
-      border-radius:var(--radius-md);
-      font-size:.8rem;
-      font-weight:500;
-      line-height:1.2;
-      padding:.5rem .75rem;
-      cursor:pointer;
-      box-shadow:0 10px 20px rgba(0,0,0,.5);
-      transition:filter .15s, box-shadow .15s;
-    }
-
-    .tab-button:hover {
-      filter:brightness(1.05);
-      box-shadow:0 20px 40px rgba(0,0,0,.6);
-    }
-
-    .tab-button.active {
-      background:var(--accent);
-      color:#002233;
-      border:1px solid var(--accent);
-      box-shadow:0 20px 40px rgba(56,189,248,.4);
-    }
-
-    .model-label {
-      font-size:.75rem;
-      font-weight:600;
-      color:var(--accent);
-      background:var(--row-accent);
-      border:1px solid rgba(56,189,248,.4);
-      border-radius:var(--radius-md);
-      padding:.5rem .75rem;
-      line-height:1.3;
-      max-width:fit-content;
-      box-shadow:0 20px 40px rgba(0,0,0,.6);
-      margin-bottom:.75rem;
-    }
-
-    /* FORM  */
-    form#calcForm {
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));
-      gap:1rem 1.25rem;
-    }
-
-    .field {
-      display:flex;
-      flex-direction:column;
-      gap:.4rem;
-    }
-
-    .field label {
-      font-size:.8rem;
-      font-weight:500;
-      color:var(--text);
-      display:flex;
-      justify-content:space-between;
-      flex-wrap:wrap;
-      line-height:1.3;
-    }
-
-    .field label span.tip {
-      font-weight:400;
-      color:var(--muted);
-      font-size:.7rem;
-    }
-
-    .field input,
-    .field select {
-      -webkit-appearance:none;
-      appearance:none;
-      width:100%;
-      background:var(--bg);
-      color:var(--text);
-      border:1px solid var(--border);
-      border-radius:var(--radius-md);
-      padding:.75rem .8rem;
-      font-size:.9rem;
-      line-height:1.2;
-      outline:none;
-      box-shadow:0 0 0 2px transparent;
-      transition:border-color .15s, box-shadow .15s;
-    }
-
-    .field input:focus,
-    .field select:focus {
-      border-color:var(--accent);
-      box-shadow:0 0 0 2px rgba(56,189,248,.4);
-    }
-
-    .calc-col-span {
-      grid-column:1 / -1;
-      display:flex;
-      flex-wrap:wrap;
-      align-items:flex-end;
-      justify-content:flex-start;
-      gap:1rem;
-    }
-
-    .calc-button {
-      cursor:pointer;
-      border:0;
-      border-radius:var(--radius-md);
-      background:var(--accent);
-      color:#002233;
-      font-weight:600;
-      font-size:.9rem;
-      line-height:1.2;
-      padding:.8rem 1rem;
-      min-width:140px;
-      box-shadow:0 20px 40px rgba(56,189,248,.4);
-      transition:box-shadow .15s, filter .15s;
-    }
-
-    .calc-button:hover {
-      filter:brightness(1.05);
-      box-shadow:0 30px 60px rgba(56,189,248,.5);
-    }
-
-    .disclaimer {
-      margin-top:1rem;
-      font-size:.7rem;
-      line-height:1.4;
-      color:var(--muted);
-      max-width:900px;
-    }
-
-    /* SUMMARY  */
-    .summary-wrapper {
-      display:flex;
-      flex-direction:column;
-      gap:1rem;
-    }
-
-    .warning {
-      background:rgba(251,191,36,.07);
-      color:#facc15;
-      border:1px solid rgba(250,204,21,.3);
-      border-radius:var(--radius-md);
-      padding:.75rem 1rem;
-      font-size:.8rem;
-      line-height:1.4;
-      font-weight:500;
-    }
-
-    .summary-grid {
-      display:grid;
-      grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));
-      gap:1rem;
-    }
-
-    .summary-item {
-      background:var(--surface-alt);
-      border:1px solid var(--border-soft);
-      border-radius:var(--radius-md);
-      padding:1rem 1rem .9rem;
-      min-height:110px;
-      display:flex;
-      flex-direction:column;
-      justify-content:space-between;
-      box-shadow:0 20px 40px rgba(0,0,0,.6);
-    }
-
-    .summary-label {
-      font-size:.75rem;
-      font-weight:500;
-      color:var(--muted);
-      display:flex;
-      justify-content:space-between;
-      flex-wrap:wrap;
-      line-height:1.3;
-      margin-bottom:.5rem;
-    }
-
-    .summary-value {
-      font-size:1.1rem;
-      font-weight:600;
-      color:var(--text);
-      line-height:1.3;
-      word-break:break-word;
-    }
-
-    .summary-hint {
-      font-size:.7rem;
-      font-weight:400;
-      color:var(--muted);
-      line-height:1.3;
-      margin-top:.4rem;
-    }
-
-    /* TABLE */
-    .table-wrapper {
-      border:1px solid var(--border-soft);
-      border-radius:var(--radius-md);
-      box-shadow:0 30px 60px rgba(0,0,0,.7);
-      background:var(--surface-alt);
-    }
-
-    table {
-      border-collapse:collapse;
-      width:100%;
-      font-size:.8rem;
-      min-width:800px;
-      color:var(--text);
-    }
-
-    thead {
-      position:sticky;
-      top:0;
-      z-index:10;
-      background:var(--surface-alt);
-      box-shadow:0 2px 0 0 var(--border-soft);
-    }
-
-    th {
-      text-align:right;
-      font-weight:500;
-      color:var(--muted);
-      padding:.6rem .75rem;
-      line-height:1.2;
-      white-space:nowrap;
-      background:var(--surface-alt);
-    }
-
-    th.col-left,
-    td.col-left {
-      text-align:left;
-    }
-
-    tbody tr {
-      border-bottom:1px solid var(--border-soft);
-    }
-
-    tbody tr.lump-row {
-      background:var(--row-accent);
-    }
-
-    td {
-      text-align:right;
-      padding:.6rem .75rem;
-      line-height:1.2;
-      color:var(--text);
-      vertical-align:top;
-    }
-
-    td.col-left {
-      font-weight:500;
-      color:var(--text);
-    }
-
-    @media (max-width:600px){
-      header .title {font-size:1.05rem;}
-      .tagline {font-size:.8rem;}
-    }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="app">
@@ -407,7 +33,7 @@
             Iznos kredita
             <span class="tip">€</span>
           </label>
-          <input id="principal" type="number" min="0" step="1" required value="180000" />
+          <input id="principal" type="number" inputmode="numeric" min="0" step="1" required value="180000" />
         </div>
 
         <div class="field">
@@ -415,7 +41,7 @@
             Godišnja kamatna stopa
             <span class="tip">% fiksno</span>
           </label>
-          <input id="rate" type="number" min="0" step="0.01" required value="2.85" />
+          <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" required value="2.85" />
         </div>
 
         <div class="field">
@@ -423,7 +49,7 @@
             Rok otplate (plan)
             <span class="tip">godina</span>
           </label>
-          <input id="years" type="number" min="1" step="0.5" required value="30" />
+          <input id="years" type="number" inputmode="decimal" min="1" step="0.5" required value="30" />
         </div>
 
         <div class="field">
@@ -442,7 +68,7 @@
             Mjesečno odvajanje
             <span class="tip">€ koje si spreman izdvojiti mjesečno (rata + štednja)</span>
           </label>
-          <input id="allocation" type="number" min="0" step="1" required value="1500" />
+          <input id="allocation" type="number" inputmode="numeric" min="0" step="1" required value="1500" />
         </div>
 
         <div class="calc-col-span">
@@ -470,12 +96,12 @@
       </div>
 
       <div class="tabs" id="tabs">
-        <button class="tab-button active" data-tab="ratu">📉 Smanji ratu</button>
-        <button class="tab-button" data-tab="rok">⏳ Skrati rok</button>
+        <button class="tab-button active" type="button" data-tab="ratu" aria-pressed="true">📉 Smanji ratu</button>
+        <button class="tab-button" type="button" data-tab="rok" aria-pressed="false">⏳ Skrati rok</button>
       </div>
 
       <div id="summaryBox" class="summary-wrapper">
-        <div style="font-size:.8rem;color:var(--muted);">
+        <div class="empty-state">
           Još nema podataka. Ispuni formu iznad i klikni "Izračunaj plan".
         </div>
       </div>
@@ -484,34 +110,56 @@
     <!-- TABLE CARD -->
     <section class="card">
       <div class="section-head">
-        <h2><span class="dot"></span> Detaljni otplatni plan (mjesečno)</h2>
+        <h2 id="scheduleTitle"><span class="dot"></span> Detaljni otplatni plan</h2>
         <div class="sub">
           <span class="activeModelLabel">Model: smanji ratu</span><br/>
-          Svaki red = 1 mjesec. Redovi s plavom pozadinom su mjeseci kad se radi godišnja prijevremena uplata glavnice.
+          <span id="scheduleDescription">Svaki red = 1 mjesec. Plava pozadina označava prijevremenu uplatu glavnice.</span>
         </div>
       </div>
 
-      <div class="table-wrapper">
-        <table id="scheduleTable">
-          <thead>
-            <tr>
-              <th class="col-left">Mjesec</th>
-              <th>Redovna rata</th>
-              <th>Kamata dio</th>
-              <th>Otplata glavnice</th>
-              <th>Godišnja uplata na glavnicu</th>
-              <th>Ušteđevina (kraj mj.)</th>
-              <th>Preostala glavnica</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="col-left" colspan="7" style="text-align:center;color:var(--muted);padding:2rem .75rem;">
-                Nema podataka još. Nakon izračuna ovdje će se pojaviti plan po mjesecima.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div id="scheduleEmpty" class="empty-state">
+        Nema podataka još. Nakon izračuna ovdje će se pojaviti plan po mjesecima.
+      </div>
+
+      <div id="scheduleContent" hidden>
+        <div class="schedule-controls">
+          <div class="schedule-views" role="group" aria-label="Prikaz otplatnog plana">
+            <button type="button" class="tab-button active" data-view="table" aria-pressed="true" aria-controls="scheduleTableView">Tablica</button>
+            <button type="button" class="tab-button" data-view="monthly" aria-pressed="false" aria-controls="scheduleDetailView">Mjesečni detalji</button>
+            <button type="button" class="tab-button" data-view="annual" aria-pressed="false" aria-controls="scheduleDetailView">Godišnji pregled</button>
+          </div>
+          <div class="field">
+            <label for="scheduleYear">Godina otplate</label>
+            <select id="scheduleYear">
+              <option value="0">Sve godine</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="scheduleTableView">
+          <p class="swipe-hint" hidden>← Pomakni tablicu vodoravno za prikaz svih stupaca. →</p>
+
+          <div class="table-wrapper" role="region" aria-labelledby="scheduleTitle" tabindex="0">
+            <table id="scheduleTable">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-left">Mjesec</th>
+                  <th scope="col">Redovna rata</th>
+                  <th scope="col">Kamata dio</th>
+                  <th scope="col">Otplata glavnice</th>
+                  <th scope="col">Godišnja uplata na glavnicu</th>
+                  <th scope="col">Ušteđevina (kraj mj.)</th>
+                  <th scope="col">Preostala glavnica</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="scheduleDetailView" hidden>
+          <div class="schedule-details" role="region" aria-labelledby="scheduleTitle" tabindex="0"></div>
+        </div>
       </div>
     </section>
 
@@ -522,6 +170,7 @@
     // Globalni state
     // ---------------------------------
     let activeTab = "ratu"; // "ratu" (smanji ratu) ili "rok" (skrati rok)
+    let activeScheduleView = "table";
     let lastResultRatu = null;
     let lastResultRok = null;
     let allocationCurrent = 0;
@@ -765,7 +414,7 @@
       const box = document.getElementById("summaryBox");
 
       if(!result || !result.rows || result.rows.length === 0){
-        box.innerHTML = `<div style="font-size:.8rem;color:var(--muted);">
+        box.innerHTML = `<div class="empty-state">
           Još nema podataka. Ispuni formu iznad i klikni "Izračunaj plan".
         </div>`;
         return;
@@ -816,7 +465,7 @@
           <div class="summary-item">
             <div class="summary-label">
               <span>Početna mjesečna rata</span>
-              <span style="color:var(--accent);font-weight:600;">(mjesec 1)</span>
+              <span class="accent">(mjesec 1)</span>
             </div>
             <div class="summary-value">${formatCurrency(firstPayment)}</div>
             <div class="summary-hint">Razlika do "mjesečnog odvajanja" ide u štednju.</div>
@@ -833,7 +482,7 @@
           <div class="summary-item">
             <div class="summary-label">
               <span>Prijevremene uplate</span>
-              <span style="color:var(--accent);font-weight:600;">(1× godišnje)</span>
+              <span class="accent">(1× godišnje)</span>
             </div>
             <div class="summary-value">${formatCurrency(totalLump)}</div>
             <div class="summary-hint">Ukupan iznos štednje koja je svake godine spuštala glavnicu.</div>
@@ -843,7 +492,7 @@
 
         ${warnHtml}
 
-        <div class="disclaimer" style="margin-top:1rem;">
+        <div class="disclaimer">
           ${disclaimerMain}<br/><br/>
           Na kraju otplate preostala glavnica ≈ 0 €. Ako vidiš mali ostatak štednje (${formatCurrency(endSavings)}),
           znači da zadnjom godišnjom uplatom otplatiš sve i ostane ti malo neiskorištene štednje.
@@ -854,24 +503,28 @@
     // -----------------------
     // Render tablice (aktivni model)
     // -----------------------
+    function updateScheduleYears(rows){
+      const select = document.getElementById("scheduleYear");
+      const selectedYear = Number(select.value);
+      const yearCount = Math.ceil(rows.length / 12);
+      let options = '<option value="0">Sve godine</option>';
+
+      for(let year = 1; year <= yearCount; year++){
+        options += `<option value="${year}">${year}. godina</option>`;
+      }
+
+      select.innerHTML = options;
+      select.value = selectedYear <= yearCount ? selectedYear : 0;
+    }
+
     function renderTable(rows){
       const tbody = document.querySelector("#scheduleTable tbody");
-
-      if(!rows || rows.length === 0){
-        tbody.innerHTML = `
-          <tr>
-            <td class="col-left" colspan="7" style="text-align:center;color:var(--muted);padding:2rem .75rem;">
-              Nema podataka još. Nakon izračuna ovdje će se pojaviti plan po mjesecima.
-            </td>
-          </tr>`;
-        return;
-      }
 
       let html = "";
       rows.forEach(r => {
         html += `
           <tr class="${r.lump > 0 ? "lump-row" : ""}">
-            <td class="col-left">${r.month}</td>
+            <th scope="row" class="col-left">${r.month}</th>
             <td>${formatCurrency(r.payment)}</td>
             <td>${formatCurrency(r.interest)}</td>
             <td>${formatCurrency(r.principal)}</td>
@@ -883,6 +536,122 @@
       });
 
       tbody.innerHTML = html;
+      document.querySelector(".table-wrapper").scrollTop = 0;
+    }
+
+    function summarizeYears(rows){
+      const years = [];
+
+      for(let i = 0; i < rows.length; i += 12){
+        const months = rows.slice(i, i + 12);
+        const lastMonth = months[months.length - 1];
+        const totals = {
+          year: Math.ceil(months[0].month / 12),
+          monthCount: months.length,
+          payment: 0,
+          interest: 0,
+          principal: 0,
+          lump: 0,
+          savings: lastMonth.savings,
+          remaining: lastMonth.remaining
+        };
+
+        for(const month of months){
+          totals.payment += month.payment;
+          totals.interest += month.interest;
+          totals.principal += month.principal;
+          totals.lump += month.lump;
+        }
+
+        years.push(totals);
+      }
+
+      return years;
+    }
+
+    function renderScheduleDetails(rows, annual){
+      const list = document.querySelector(".schedule-details");
+      const entries = annual ? summarizeYears(rows) : rows;
+
+      list.innerHTML = entries.map(r => {
+        const heading = annual
+          ? `${r.year}. godina (${r.monthCount} mj.)`
+          : `Mjesec ${r.month}`;
+        const paymentLabel = annual ? "Redovne uplate" : "Redovna rata";
+        const lumpLabel = annual ? "Prijevremene uplate" : "Prijevremena uplata";
+        const savingsLabel = annual ? "Ušteđevina (kraj razdoblja)" : "Ušteđevina (kraj mj.)";
+
+        return `
+          <details class="schedule-detail${r.lump > 0 ? " has-lump" : ""}">
+            <summary>
+              <span class="detail-heading">${heading}</span>
+              <span class="detail-preview">
+                <span class="detail-metric">
+                  <span>${paymentLabel}</span>
+                  <strong>${formatCurrency(r.payment)}</strong>
+                </span>
+                ${annual ? `
+                  <span class="detail-metric">
+                    <span>Ukupna kamata</span>
+                    <strong>${formatCurrency(r.interest)}</strong>
+                  </span>
+                  <span class="detail-metric">
+                    <span>${lumpLabel}</span>
+                    <strong>${formatCurrency(r.lump)}</strong>
+                  </span>
+                ` : ""}
+                <span class="detail-metric">
+                  <span>Preostala glavnica</span>
+                  <strong>${formatCurrency(r.remaining)}</strong>
+                </span>
+              </span>
+            </summary>
+            <dl class="detail-fields">
+              ${annual ? "" : `
+                <dt>Kamata dio</dt>
+                <dd>${formatCurrency(r.interest)}</dd>
+                <dt>${lumpLabel}</dt>
+                <dd>${formatCurrency(r.lump)}</dd>
+              `}
+              <dt>Otplata glavnice</dt>
+              <dd>${formatCurrency(r.principal)}</dd>
+              <dt>${savingsLabel}</dt>
+              <dd>${formatCurrency(r.savings)}</dd>
+            </dl>
+          </details>
+        `;
+      }).join("");
+
+      list.scrollTop = 0;
+    }
+
+    function renderSchedule(){
+      const res = activeTab === "ratu" ? lastResultRatu : lastResultRok;
+      const rows = res ? res.rows : [];
+      const selectedYear = Number(document.getElementById("scheduleYear").value);
+      const visibleRows = selectedYear
+        ? rows.slice((selectedYear - 1) * 12, selectedYear * 12)
+        : rows;
+      const isTable = activeScheduleView === "table";
+      const descriptions = {
+        table: "Svaki red = 1 mjesec. Plava pozadina označava prijevremenu uplatu glavnice.",
+        monthly: "Otvori mjesec za sve iznose. Plava pozadina označava prijevremenu uplatu glavnice.",
+        annual: "Ukupni iznosi po godinama i stanje glavnice na kraju svakog razdoblja."
+      };
+
+      document.getElementById("scheduleEmpty").hidden = rows.length > 0;
+      document.getElementById("scheduleContent").hidden = rows.length === 0;
+      document.getElementById("scheduleTableView").hidden = !isTable;
+      document.getElementById("scheduleDetailView").hidden = isTable;
+      document.getElementById("scheduleDescription").textContent = descriptions[activeScheduleView];
+
+      if(isTable){
+        document.querySelector(".schedule-details").innerHTML = "";
+        renderTable(visibleRows);
+      } else {
+        document.querySelector("#scheduleTable tbody").innerHTML = "";
+        renderScheduleDetails(visibleRows, activeScheduleView === "annual");
+      }
     }
 
     // -----------------------
@@ -891,20 +660,11 @@
     function renderUI(){
       const res = activeTab === "ratu" ? lastResultRatu : lastResultRok;
       const labelEl = document.querySelector(".activeModelLabel");
-
-      if(!res){
-        document.getElementById("summaryBox").innerHTML = `<div style="font-size:.8rem;color:var(--muted);">
-          Još nema podataka. Ispuni formu iznad i klikni "Izračunaj plan".
-        </div>`;
-        renderTable([]);
-        if(labelEl){
-          labelEl.textContent = activeTab === "ratu" ? "Model: smanji ratu" : "Model: skrati rok";
-        }
-        return;
-      }
+      const rows = res ? res.rows : [];
 
       renderSummary(res, allocationCurrent, activeTab);
-      renderTable(res.rows);
+      updateScheduleYears(rows);
+      renderSchedule();
 
       if(labelEl){
         labelEl.textContent = activeTab === "ratu" ? "Model: smanji ratu" : "Model: skrati rok";
@@ -946,20 +706,44 @@
     // -----------------------
     document.addEventListener("DOMContentLoaded", () => {
       const form = document.getElementById("calcForm");
+      const tableWrapper = document.querySelector(".table-wrapper");
+      const swipeHint = document.querySelector(".swipe-hint");
+
+      const tableObserver = new ResizeObserver(() => {
+        swipeHint.hidden = tableWrapper.scrollWidth <= tableWrapper.clientWidth;
+      });
+      tableObserver.observe(tableWrapper);
+      tableObserver.observe(document.getElementById("scheduleTable"));
 
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         recalc();
       });
 
+      document.getElementById("scheduleYear").addEventListener("change", renderSchedule);
+
+      const viewButtons = document.querySelectorAll(".schedule-views .tab-button");
+      viewButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeScheduleView = btn.dataset.view;
+          viewButtons.forEach(button => {
+            button.classList.toggle("active", button === btn);
+            button.setAttribute("aria-pressed", button === btn);
+          });
+          renderSchedule();
+        });
+      });
+
       // tabovi
-      document.querySelectorAll(".tab-button").forEach(btn => {
+      const modelButtons = document.querySelectorAll("#tabs .tab-button");
+      modelButtons.forEach(btn => {
         btn.addEventListener("click", () => {
           activeTab = btn.getAttribute("data-tab");
 
           // aktivna klasa
-          document.querySelectorAll(".tab-button").forEach(b => {
+          modelButtons.forEach(b => {
             b.classList.toggle("active", b === btn);
+            b.setAttribute("aria-pressed", b === btn);
           });
 
           renderUI();
